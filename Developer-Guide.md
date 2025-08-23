@@ -30,13 +30,64 @@ To eliminate the error entirely and ensure smooth installation for users:
 
 ```json
 "build": {
-  // ... existing config
   "mac": {
     "target": ["dmg"],
     "hardenedRuntime": true,
     "gatekeeperAssess": false,
-    "entitlements": "build/entitlements.mac.plist",  // Create this plist file with app entitlements
+    "entitlements": "build/entitlements.mac.plist",
     "entitlementsInherit": "build/entitlements.mac.plist"
   }
 }
 ```
+
+* Example entitlements.mac.plist (create in build/ folder):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+</dict>
+</plist>
+```
+
+3. Set Up Secrets in GitHub:
+
+Export your Developer ID certificate as a .p12 file and base64-encode it.
+In GitHub repo settings > Secrets > Actions, add:
+
+CSC_LINK: Base64-encoded certificate.
+CSC_KEY_PASSWORD: Certificate password.
+APPLE_ID: Your Apple ID email.
+APPLE_APP_SPECIFIC_PASSWORD: App-specific password (generate at appleid.apple.com).
+APPLE_TEAM_ID: Your team ID from developer.apple.com.
+
+4. Update GitHub Workflow:
+
+* In release.yml, modify the macOS build command to enable signing:
+
+```yaml
+- name: Build and publish macOS
+  run: pnpm run build:mac -- --publish always --mac-sign
+  env:
+    GH_TOKEN: ${{ secrets.GH_TOKEN }}
+    CSC_LINK: ${{ secrets.CSC_LINK }}
+    CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+    APPLE_ID: ${{ secrets.APPLE_ID }}
+    APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+    APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+```
+
+5. Rebuild and Test: Trigger a new release. The build will now sign the app and notarize it with Apple, making the .dmg Gatekeeper-compliant.
+
+**Resources:**
+
+* Electron Builder Code Signing Guide: [electron.build/code-signing](https://www.electron.build/code-signing)
+* Apple Notarization Docs: [developer.apple.com/documentation/security/notarizing_macos_software_before_distribution](https://developer.apple.com/documentation/security/notarizing_macos_software_before_distribution)
+
+This setup ensures your app installs seamlessly on macOS without warnings, ideal for production releases. For alphas, the workaround suffices.
+
