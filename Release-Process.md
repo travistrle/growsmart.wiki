@@ -1,5 +1,14 @@
 # How to release
 
+## Common Commands
+
+```bash
+$ git tag v1.0.0 && git push --tags
+$ gh release create v1.0.0 --title "v1.0.0" --notes "Release notes here" --prerelease
+$ git tag -d v0.0.1-alpha.1
+$ git push --delete origin v0.0.1-alpha.1
+```
+
 ## Pre-Release
 
 ### MacOS
