@@ -3,6 +3,8 @@
 ## Common Commands
 
 ```bash
+# update package.json file to the correct version
+# create mr
 $ git tag v1.0.0 && git push --tags
 $ gh release create v1.0.0 --title "v1.0.0" --notes "Release notes here" --prerelease
 $ git tag -d v0.0.1-alpha.1
