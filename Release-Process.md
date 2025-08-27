@@ -3,6 +3,9 @@
 ## Common Commands
 
 ```bash
+# Install github commandline
+$ brew install gh
+
 # update package.json file to the correct version
 # create mr
 $ git tag v1.0.0 && git push --tags
